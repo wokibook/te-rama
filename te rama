@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Te Rama • Sovereign Research Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0a0a2a 0%, #000 100%);
+            font-family: 'Orbitron', 'Courier New', monospace;
+            padding: 20px;
+            min-height: 100vh;
+            color: #0ff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #ffaa33;
+            text-shadow: 0 0 10px rgba(255, 170, 51, 0.3);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #0ff;
+            opacity: 0.7;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: #0ff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 16px;
+            color: #0ff;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-label {
+            color: #aaa;
+        }
+
+        .stat-value {
+            color: #0ff;
+            font-weight: bold;
+        }
+
+        .nzd-value {
+            color: #f0f;
+        }
+
+        button {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: monospace;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #0ff;
+            color: black;
+            box-shadow: 0 0 15px #0ff;
+        }
+
+        .btn-secondary {
+            border-color: #ffaa33;
+            color: #ffaa33;
+        }
+
+        .btn-secondary:hover {
+            background: #ffaa33;
+            color: black;
+            box-shadow: 0 0 15px #ffaa33;
+        }
+
+        input,
+        textarea,
+        select {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #0ff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            width: 100%;
+            margin: 6px 0;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .input-group {
+            margin: 8px 0;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            color: #aaa;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .client-table {
+            width: 100%;
+            font-size: 11px;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .client-table th {
+            text-align: left;
+            padding: 6px 4px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            color: #ffaa33;
+        }
+
+        .client-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            background: rgba(0, 255, 255, 0.15);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 9px;
+            color: #0ff;
+        }
+
+        .status-badge.complete {
+            background: rgba(68, 255, 136, 0.15);
+            color: #44ff88;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid #0ff;
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            color: #ffaa33;
+            margin-bottom: 15px;
+        }
+
+        .close-modal {
+            float: right;
+            color: #ff6666;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .report-preview {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 11px;
+            line-height: 1.5;
+            margin-top: 10px;
+            color: #88ff88;
+            white-space: pre-wrap;
+        }
+
+        .fullscreen-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 200;
+            font-size: 10px;
+            width: auto;
+        }
+
+        @media (max-width: 700px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🕯️ TE RAMA</h1>
+            <p>A machine for turning information into decisions</p>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid">
+            <!-- Card 1: Research Queue -->
+            <div class="card">
+                <div class="card-title">📋 RESEARCH QUEUE</div>
+                <div id="queueList">
+                    <div class="stat-row"><span class="stat-label">No active research</span></div>
+                </div>
+                <button id="newResearchBtn" class="btn-secondary">➕ NEW RESEARCH</button>
+            </div>
+
+            <!-- Card 2: Report Generator -->
+            <div class="card">
+                <div class="card-title">📄 REPORT GENERATOR</div>
+                <div class="input-group">
+                    <label>Client Name</label>
+                    <input type="text" id="clientName" placeholder="e.g. Joe's Plumbing">
+                </div>
+                <div class="input-group">
+                    <label>Industry</label>
+                    <input type="text" id="industry" placeholder="e.g. Trades, Health, Education">
+                </div>
+                <div class="input-group">
+                    <label>Research Request</label>
+                    <textarea id="researchRequest" placeholder="e.g. Find grants available for small businesses"></textarea>
+                </div>
+                <button id="generateReportBtn">⚡ GENERATE REPORT</button>
+            </div>
+
+            <!-- Card 3: Memory Library -->
+            <div class="card">
+                <div class="card-title">📚 MEMORY LIBRARY</div>
+                <div id="memoryList">
+                    <div class="stat-row"><span class="stat-label">No saved reports yet</span></div>
+                </div>
+                <button id="viewMemoryBtn" class="btn-secondary">📂 VIEW ALL</button>
+            </div>
+
+            <!-- Card 4: Client Tracker -->
+            <div class="card">
+                <div class="card-title">👥 CLIENT TRACKER</div>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    <table class="client-table" id="clientTable">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Last Report</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientTableBody">
+                            <tr>
+                                <td colspan="3" style="text-align:center; color:#666;">No clients yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button id="addClientBtn" class="btn-secondary">➕ ADD CLIENT</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="fullscreen-btn" id="fullscreenBtn">🔲 FULL SCREEN</button>
+
+    <!-- Modal -->
+    <div class="modal" id="reportModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div class="modal-title">📄 GENERATED REPORT</div>
+            <div id="reportContent" class="report-preview">
+                Report will appear here...
+            </div>
+            <button id="saveReportBtn" style="margin-top:15px;">💾 SAVE REPORT</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // TE RAMA V1.0 — PERSISTENT DATA
+        // ============================================================
+
+        let clients = [];
+        let reports = [];
+        let researchQueue = [];
+
+        function loadData() {
+            const savedClients = localStorage.getItem('teRama_clients');
+            const savedReports = localStorage.getItem('teRama_reports');
+            const savedQueue = localStorage.getItem('teRama_queue');
+
+            if (savedClients) clients = JSON.parse(savedClients);
+            if (savedReports) reports = JSON.parse(savedReports);
+            if (savedQueue) researchQueue = JSON.parse(savedQueue);
+
+            renderAll();
+        }
+
+        function saveData() {
+            localStorage.setItem('teRama_clients', JSON.stringify(clients));
+            localStorage.setItem('teRama_reports', JSON.stringify(reports));
+            localStorage.setItem('teRama_queue', JSON.stringify(researchQueue));
+        }
+
+        function renderQueue() {
+            const container = document.getElementById('queueList');
+            if (researchQueue.length === 0) {
+                container.innerHTML = '<div class="stat-row"><span class="stat-label">No active research</span></div>';
+                return;
+            }
+            container.innerHTML = '';
+            researchQueue.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'stat-row';
+                div.innerHTML =
+                    `<span class="stat-label">${item.client} — ${item.request.slice(0, 30)}...</span>
+                             <span class="stat-value">${item.status}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderMemory() {
+            const container = document.getElementById('memoryList');
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="stat-row"><span class="stat-label">No saved reports yet</span></div>';
+                return;
+            }
+            container.innerHTML = '';
+            const recent = reports.slice(-5).reverse();
+            recent.forEach((report) => {
+                const div = document.createElement('div');
+                div.className = 'stat-row';
+                div.innerHTML = `<span class="stat-label">📄 ${report.client}</span>
+                             <span class="stat-value">${report.date}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderClients() {
+            const tbody = document.getElementById('clientTableBody');
+            if (clients.length === 0) {
+                tbody.innerHTML =
+                '<tr><td colspan="3" style="text-align:center; color:#666;">No clients yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            clients.forEach((client) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${client.name}</td>
+                            <td>${client.lastReport || '—'}</td>
+                            <td><span class="status-badge">${client.status || 'Active'}</span></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAll() {
+            renderQueue();
+            renderMemory();
+            renderClients();
+        }
+
+        // ============================================================
+        // ACTIONS
+        // ============================================================
+
+        document.getElementById('newResearchBtn').onclick = () => {
+            const client = prompt('Client name:');
+            if (!client) return;
+            const request = prompt('Research request:');
+            if (!request) return;
+            researchQueue.push({ client, request, status: 'Researching', date: new Date().toLocaleDateString() });
+            saveData();
+            renderQueue();
+        };
+
+        document.getElementById('generateReportBtn').onclick = () => {
+            const client = document.getElementById('clientName').value.trim();
+            const industry = document.getElementById('industry').value.trim();
+            const request = document.getElementById('researchRequest').value.trim();
+
+            if (!client || !request) {
+                alert('Please fill in at least Client Name and Research Request');
+                return;
+            }
+
+            const now = new Date().toLocaleString();
+            const reportContent = `
+        ╔══════════════════════════════════════════════════════════════╗
+        ║                    TE RAMA — RESEARCH REPORT                ║
+        ╠══════════════════════════════════════════════════════════════╣
+        ║  Client:    ${client}
+        ║  Industry:  ${industry || 'Not specified'}
+        ║  Request:   ${request}
+        ║  Date:      ${now}
+        ╠══════════════════════════════════════════════════════════════╣
+        ║                                                             ║
+        ║  FINDINGS                                                   ║
+        ║  —————————————————————————————————————                       ║
+        ║  • Research is being gathered for ${client}                 ║
+        ║  • Industry focus: ${industry || 'General'}                 ║
+        ║  • Request: ${request}                                      ║
+        ║                                                             ║
+        ║  RECOMMENDATIONS                                            ║
+        ║  —————————————————————————————————————                       ║
+        ║  • Review the research findings above                       ║
+        ║  • Create an action plan based on key insights              ║
+        ║  • Follow up with ${client} for next steps                  ║
+        ║                                                             ║
+        ║  NEXT STEPS                                                 ║
+        ║  —————————————————————————————————————                       ║
+        ║  1. Confirm key findings with client                        ║
+        ║  2. Prioritize actionable items                             ║
+        ║  3. Schedule follow-up meeting                              ║
+        ║                                                             ║
+        ╚══════════════════════════════════════════════════════════════╝
+
+        🕯️ Te Rama — turning information into decisions
+                `;
+
+            const modal = document.getElementById('reportModal');
+            document.getElementById('reportContent').innerHTML = reportContent;
+            modal.classList.add('active');
+
+            const reportData = {
+                client,
+                industry,
+                request,
+                content: reportContent,
+                date: new Date().toLocaleDateString()
+            };
+            window._pendingReport = reportData;
+        };
+
+        document.getElementById('saveReportBtn').onclick = () => {
+            if (!window._pendingReport) return;
+            reports.push(window._pendingReport);
+            if (!clients.find(c => c.name === window._pendingReport.client)) {
+                clients.push({ name: window._pendingReport.client, lastReport: window._pendingReport.date,
+                    status: 'Active' });
+            }
+            saveData();
+            renderAll();
+            document.getElementById('reportModal').classList.remove('active');
+            alert('✅ Report saved to Memory Library');
+            window._pendingReport = null;
+            document.getElementById('clientName').value = '';
+            document.getElementById('industry').value = '';
+            document.getElementById('researchRequest').value = '';
+        };
+
+        document.getElementById('closeModal').onclick = () => {
+            document.getElementById('reportModal').classList.remove('active');
+        };
+        document.getElementById('reportModal').onclick = (e) => {
+            if (e.target === e.currentTarget) {
+                document.getElementById('reportModal').classList.remove('active');
+            }
+        };
+
+        document.getElementById('viewMemoryBtn').onclick = () => {
+            if (reports.length === 0) {
+                alert('📂 No saved reports yet.');
+                return;
+            }
+            let msg = '📂 MEMORY LIBRARY\n\n';
+            reports.forEach((r, i) => {
+                msg += `${i+1}. ${r.client} — ${r.date}\n`;
+                msg += `   ${r.request}\n\n`;
+            });
+            alert(msg);
+        };
+
+        document.getElementById('addClientBtn').onclick = () => {
+            const name = prompt('Client name:');
+            if (!name) return;
+            const lastReport = prompt('Last report date (optional):') || '—';
+            clients.push({ name, lastReport, status: 'Active' });
+            saveData();
+            renderClients();
+        };
+
+        // ============================================================
+        // FULLSCREEN
+        // ============================================================
+        document.getElementById('fullscreenBtn').onclick = () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                document.getElementById('fullscreenBtn').textContent = '🔳 EXIT';
+            } else {
+                document.exitFullscreen();
+                document.getElementById('fullscreenBtn').textContent = '🔲 FULL SCREEN';
+            }
+        };
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                document.getElementById('fullscreenBtn').textContent = '🔳 EXIT';
+            } else {
+                document.getElementById('fullscreenBtn').textContent = '🔲 FULL SCREEN';
+            }
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        loadData();
+        console.log('🔥 Te Rama v1.0 — Sovereign Research Assistant');
+        console.log(`📊 ${clients.length} clients, ${reports.length} reports, ${researchQueue.length} active research`);
+    </script>
+</body>
+</html>
